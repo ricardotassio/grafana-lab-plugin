@@ -29,6 +29,7 @@ jobs:
           comment-pr: 'yes'
           skip-comment-if-compatible: 'yes'
           fail-if-incompatible: 'no'
+          targets: '@grafana/data@9.0.0'
 
   fork:
     runs-on: ubuntu-latest
@@ -52,3 +53,4 @@ jobs:
           comment-pr: 'yes'
           skip-comment-if-compatible: 'yes'
           fail-if-incompatible: 'no'
+          targets: '@grafana/data@9.0.0'
