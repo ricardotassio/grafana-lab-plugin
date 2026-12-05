@@ -1,0 +1,10 @@
+services:
+  grafana:
+    extends:
+      file: .config/docker-compose-base.yaml
+      service: grafana
+    # A porta 3000 da máquina está ocupada por outro projeto (purchase_platform_app_dev).
+    # `!override` SUBSTITUI a lista de portas herdada do .config (sem ele, o compose SOMA as listas
+    # e ainda tentaria usar a 3000). Grafana fica em http://localhost:3030.
+    ports: !override
+      - 3030:3000/tcp
