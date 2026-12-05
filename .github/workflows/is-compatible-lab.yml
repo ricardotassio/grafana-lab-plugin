@@ -1,0 +1,54 @@
+# Laboratório da aula 07: reproduzir grafana/plugin-actions#429.
+# Roda a MESMA checagem duas vezes no mesmo PR:
+#   - job "upstream": a action original da Grafana (@main, com o bug)
+#   - job "fork":     a minha cópia com o conserto (branch fix/is-compatible-exit-code)
+# Prova = o status dos steps "find current PR" e "sticky comment" de cada job (rodou ou foi pulado).
+name: is-compatible lab (#429)
+on: [pull_request]
+
+jobs:
+  upstream:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
+      - name: Compatibility check (upstream @main)
+        uses: grafana/plugin-actions/is-compatible@6b74d14679f623ae4574fc42419e7407d5a4fc16 # main em 05/12/2026 (com o bug)
+        with:
+          module: ./src/module.ts
+          comment-pr: 'yes'
+          skip-comment-if-compatible: 'yes'
+          fail-if-incompatible: 'no'
+
+  fork:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build
+      - name: Compatibility check (fork with fix)
+        uses: ricardotassio/plugin-actions/is-compatible@59183b5aa6544eb4895d6ac8630d50003062749f # fix/is-compatible-exit-code
+        with:
+          module: ./src/module.ts
+          comment-pr: 'yes'
+          skip-comment-if-compatible: 'yes'
+          fail-if-incompatible: 'no'
